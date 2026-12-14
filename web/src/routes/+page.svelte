@@ -234,7 +234,7 @@
 				{:else if activeTab === 'template'}
 					<TemplateForm bind:data />
 				{:else}
-					<CertificateForm bind:data {mode} />
+					<CertificateForm bind:data {mode} mapping={csvMapping} />
 				{/if}
 			</div>
 

@@ -1,9 +1,32 @@
 <script lang="ts">
-	import { MAX_FIELD_LENGTH, placeholderFields, type CertificateData, type CertificateMode } from '$lib/types';
+	import type { ColumnMapping } from '$lib/csv';
+	import {
+		MAX_FIELD_LENGTH,
+		placeholderFields,
+		type CertificateData,
+		type CertificateFieldKey,
+		type CertificateMode,
+	} from '$lib/types';
 
-	let { data = $bindable(), mode }: { data: CertificateData; mode: CertificateMode } = $props();
+	let {
+		data = $bindable(),
+		mode,
+		mapping = {},
+	}: { data: CertificateData; mode: CertificateMode; mapping?: ColumnMapping } = $props();
 	const uid = $props.id();
+
+	function csvColumn(key: CertificateFieldKey): string | undefined {
+		return mode === 'bulk' ? mapping[key] : undefined;
+	}
 </script>
+
+{#snippet fromCsv(key: CertificateFieldKey)}
+	{#if csvColumn(key)}
+		<p class="mt-1 text-xs text-gray-500">
+			Set per row from the CSV column "{csvColumn(key)}". This value fills rows where that cell is blank.
+		</p>
+	{/if}
+{/snippet}
 
 <div class="editor-form">
 	<div class="editor-heading">
@@ -46,6 +69,7 @@
 					<option value="2nd Place"></option>
 					<option value="3rd Place"></option>
 				</datalist>
+				{@render fromCsv('award')}
 			</div>
 		</div>
 	</section>
@@ -61,6 +85,7 @@
 					maxlength={MAX_FIELD_LENGTH}
 					placeholder={placeholderFields.event}
 				/>
+				{@render fromCsv('event')}
 			</div>
 			<div>
 				<label for={`${uid}-date`}>Date</label>
@@ -71,6 +96,7 @@
 					maxlength={MAX_FIELD_LENGTH}
 					placeholder={placeholderFields.date}
 				/>
+				{@render fromCsv('date')}
 			</div>
 			<div>
 				<label for={`${uid}-org`}>Issuing organization</label>
@@ -81,6 +107,7 @@
 					maxlength={MAX_FIELD_LENGTH}
 					placeholder={placeholderFields.org}
 				/>
+				{@render fromCsv('org')}
 			</div>
 		</div>
 	</section>

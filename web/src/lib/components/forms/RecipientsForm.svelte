@@ -102,7 +102,8 @@
 		{:else}
 			<div class="editor-empty flex flex-col items-center gap-3">
 				<p id={`${uid}-file-hint`}>
-					A CSV with a header row, up to {maxMegabytes} MB. Export it from your spreadsheet or sign-in form.
+					A CSV with a header row, up to {maxMegabytes} MB. Export it from your spreadsheet or sign-in form. Add an award
+					column to give each person their own award.
 				</p>
 				<button
 					type="button"
@@ -134,6 +135,10 @@
 	{#if table}
 		<section class="editor-card" aria-labelledby={`${uid}-columns`}>
 			<h3 id={`${uid}-columns`} class="editor-subheading">Columns</h3>
+			<p class="editor-description">
+				Map a column to give each row its own value. For example, an award column with 1st Place for one row and
+				Participation for the rest.
+			</p>
 			<div class="editor-grid">
 				{#each certificateFieldKeys as key (key)}
 					<div class:editor-span={key === 'recipient'}>
