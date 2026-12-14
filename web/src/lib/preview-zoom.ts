@@ -1,7 +1,8 @@
 export const MIN_PREVIEW_ZOOM = 50;
 export const MAX_PREVIEW_ZOOM = 200;
 export const PREVIEW_ZOOM_STEP = 25;
-export const BASE_PREVIEW_WIDTH = 510;
+// 100% shows an 11 in landscape page at the scale ResumeSmith uses for an 8.5 in portrait page.
+export const BASE_PREVIEW_WIDTH = 660;
 
 export type PreviewZoom = number | null | 'page';
 
