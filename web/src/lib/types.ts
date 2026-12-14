@@ -1,4 +1,4 @@
-export const templateIds = ['classic'] as const;
+export const templateIds = ['classic', 'modern'] as const;
 export type TemplateId = (typeof templateIds)[number];
 
 export const paperSizes = ['us-letter', 'a4'] as const;
