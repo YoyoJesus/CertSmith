@@ -146,10 +146,15 @@ export type ColumnMapping = Partial<Record<CertificateFieldKey, string>>;
 
 const aliases: Record<CertificateFieldKey, string[]> = {
 	recipient: ['name', 'fullname', 'recipient', 'attendee', 'participant', 'student', 'member'],
-	award: ['award', 'title', 'place', 'prize', 'certificate'],
+	award: ['award', 'title', 'place', 'prize', 'certificate', 'recognition', 'achievement'],
 	event: ['event'],
 	date: ['date'],
 	org: ['organization', 'organisation', 'org', 'club', 'issuer'],
+};
+
+// Too generic to match inside a longer header ("Ticket type" is not an award), so these match the whole header only.
+const exactAliases: Partial<Record<CertificateFieldKey, string[]>> = {
+	award: ['type', 'category', 'division', 'rank', 'result', 'honor', 'honour'],
 };
 
 /** Substring matching runs in this order so "Event date" maps to date and "Event name" to event, not recipient. */
@@ -175,6 +180,14 @@ export function guessMapping(headers: string[]): ColumnMapping {
 	};
 	for (const key of certificateFieldKeys) {
 		assign(key, (normalized, alias) => normalized === alias || normalized === `${alias}name`);
+		for (const alias of exactAliases[key] ?? []) {
+			if (mapping[key]) break;
+			const header = headers.find((h) => !used.has(h) && normalize(h) === alias);
+			if (header !== undefined) {
+				mapping[key] = header;
+				used.add(header);
+			}
+		}
 	}
 	for (const key of looseOrder) {
 		assign(key, (normalized, alias) => normalized.includes(alias));
