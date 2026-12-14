@@ -9,7 +9,7 @@ CertSmith is part of [Toolsmith](https://toolsmith.online).
 - Live preview while you edit, with zoom, fit width, fit page, and a fullscreen view.
 - Fields for the recipient, award or title, event, date, issuing organization, up to two signers, and an optional logo.
 - Three layouts (Classic, Modern, Award) with an adjustable accent color, on US Letter or A4, landscape.
-- **From CSV:** load an attendee export, map its columns to certificate fields, preview the first few, and download one combined PDF with a page per row. Columns you don't map use the form values. Blank or missing recipient names are reported by spreadsheet row before you can download.
+- **From CSV:** load an attendee export, map its columns to certificate fields (an "Award Type" or "Category" column gives each person their own award), preview the first few, and download one combined PDF with a page per row. Columns you don't map use the form values. Blank or missing recipient names are reported by spreadsheet row before you can download.
 - Export PDF or Typst source.
 
 ## Privacy
