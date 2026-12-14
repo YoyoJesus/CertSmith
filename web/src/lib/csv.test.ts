@@ -97,6 +97,20 @@ describe('guessMapping', () => {
 		});
 	});
 
+	it.each(['Award Type', 'Certificate type', 'Type', 'Category', 'Division', 'Recognition', 'Prize'])(
+		'maps "%s" to the award',
+		(header) => {
+			expect(guessMapping(['Name', header])).toEqual({ recipient: 'Name', award: header });
+		},
+	);
+
+	it('does not treat a ticket type or event category as the award', () => {
+		expect(guessMapping(['Name', 'Ticket Type', 'Event category'])).toEqual({
+			recipient: 'Name',
+			event: 'Event category',
+		});
+	});
+
 	it('does not give "Event name" or "Event date" to the recipient', () => {
 		expect(guessMapping(['Attendee', 'Event name', 'Event date', 'Email'])).toEqual({
 			recipient: 'Attendee',
