@@ -77,7 +77,15 @@
 			pageRoot.setAttribute('data-width', String(page.width));
 			pageRoot.setAttribute('data-height', String(page.height));
 
-			for (const node of shared) pageRoot.appendChild(node.cloneNode(true));
+			for (const node of shared) {
+				const copy = node.cloneNode(true) as Element;
+				// The renderer's stylesheet targets every `svg` on the page (for example `svg { fill: none; }`),
+				// which would hide the app's own icons once inlined, so scope it to the preview.
+				if (copy.tagName.toLowerCase() === 'style' && copy.textContent) {
+					copy.textContent = copy.textContent.replace(/(^|[}\s,])svg(?=[\s,{.:[>])/g, '$1.resume-page svg');
+				}
+				pageRoot.appendChild(copy);
+			}
 			const background = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
 			background.setAttribute('width', String(page.width));
 			background.setAttribute('height', String(page.height));
