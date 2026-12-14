@@ -2,7 +2,6 @@
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 import wasm from 'vite-plugin-wasm';
-import topLevelAwait from 'vite-plugin-top-level-await';
 import { resolveAppVersion } from './src/lib/app-version';
 
 // Vercel exposes these system variables at build time; locally they are unset, so the label is `Dev`.
@@ -14,11 +13,11 @@ const appVersion = resolveAppVersion({
 });
 
 export default defineConfig({
-	plugins: [
-		wasm(),
-		{ ...topLevelAwait(), applyToEnvironment: (environment) => environment.name === 'client' },
-		sveltekit(),
-	],
+	plugins: [wasm(), sveltekit()],
+	// typst.ts uses top-level await, which every browser that runs the WASM compiler supports natively.
+	build: {
+		target: 'esnext',
+	},
 	define: {
 		__APP_VERSION__: JSON.stringify(appVersion),
 	},
