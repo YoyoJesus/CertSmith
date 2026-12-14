@@ -65,7 +65,10 @@
 		date: data.date,
 		org: data.org,
 	});
-	let bulk = $derived(mode === 'bulk' && csvTable ? buildRecords(csvTable, csvMapping, formFields) : null);
+	// Recipient names only come from the CSV in bulk mode, never from the single-certificate field.
+	let bulk = $derived(
+		mode === 'bulk' && csvTable ? buildRecords(csvTable, csvMapping, { ...formFields, recipient: '' }) : null,
+	);
 	let records = $derived(mode === 'single' ? [formFields] : (bulk?.records ?? []));
 	let previewRecords = $derived(mode === 'bulk' ? records.slice(0, BULK_PREVIEW_COUNT) : records);
 	let logoPath = $derived(logo?.path ?? null);
@@ -225,13 +228,13 @@
 				{#if activeTab === 'recipients' && mode === 'bulk'}
 					<RecipientsForm bind:table={csvTable} bind:mapping={csvMapping} bind:fileName={csvFileName} result={bulk} />
 				{:else if activeTab === 'signers'}
-					<SignersForm {data} />
+					<SignersForm bind:data />
 				{:else if activeTab === 'logo'}
 					<LogoForm bind:logo />
 				{:else if activeTab === 'template'}
-					<TemplateForm {data} />
+					<TemplateForm bind:data />
 				{:else}
-					<CertificateForm {data} {mode} />
+					<CertificateForm bind:data {mode} />
 				{/if}
 			</div>
 

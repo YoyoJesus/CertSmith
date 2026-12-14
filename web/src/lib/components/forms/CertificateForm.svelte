@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { MAX_FIELD_LENGTH, placeholderFields, type CertificateData, type CertificateMode } from '$lib/types';
 
-	let { data, mode }: { data: CertificateData; mode: CertificateMode } = $props();
+	let { data = $bindable(), mode }: { data: CertificateData; mode: CertificateMode } = $props();
 	const uid = $props.id();
 </script>
 

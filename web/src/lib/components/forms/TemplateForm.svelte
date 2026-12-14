@@ -2,7 +2,7 @@
 	import { templates, getTemplate } from '$lib/templates';
 	import { paperLabels, paperSizes, type CertificateData } from '$lib/types';
 
-	let { data }: { data: CertificateData } = $props();
+	let { data = $bindable() }: { data: CertificateData } = $props();
 	const uid = $props.id();
 	let templateAccent = $derived(getTemplate(data.template).defaultAccent);
 	let shownAccent = $derived(data.accent || templateAccent);

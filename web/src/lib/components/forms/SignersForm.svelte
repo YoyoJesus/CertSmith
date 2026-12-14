@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { MAX_FIELD_LENGTH, type CertificateData } from '$lib/types';
 
-	let { data }: { data: CertificateData } = $props();
+	let { data = $bindable() }: { data: CertificateData } = $props();
 	const uid = $props.id();
 </script>
 
