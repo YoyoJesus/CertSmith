@@ -4,3 +4,4 @@ node_modules
 package-lock.json
 bun.lock
 static
+src/lib/font-info.json
