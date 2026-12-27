@@ -2,6 +2,7 @@
 	import {
 		MAX_CSV_BYTES,
 		CsvError,
+		decodeCsv,
 		guessMapping,
 		parseCsv,
 		type BulkResult,
@@ -37,7 +38,7 @@
 		}
 		loading = true;
 		try {
-			const parsed = parseCsv(await file.text());
+			const parsed = parseCsv(decodeCsv(await file.arrayBuffer()));
 			table = parsed;
 			mapping = guessMapping(parsed.headers);
 			fileName = file.name;
