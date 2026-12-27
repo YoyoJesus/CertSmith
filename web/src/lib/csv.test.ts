@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { MAX_CSV_ROWS, CsvError, buildRecords, guessMapping, parseCsv, type CsvTable } from './csv';
+import { MAX_CSV_ROWS, CsvError, buildRecords, decodeCsv, guessMapping, parseCsv, type CsvTable } from './csv';
 import { MAX_FIELD_LENGTH, type CertificateFields } from './types';
 
 const defaults: CertificateFields = {
@@ -14,6 +14,29 @@ function expectCsvError(text: string, message: RegExp) {
 	expect(() => parseCsv(text)).toThrow(CsvError);
 	expect(() => parseCsv(text)).toThrow(message);
 }
+
+describe('decodeCsv', () => {
+	const csv = 'Name,Award\nJosé Example,First\n';
+
+	it('preserves accents in UTF-8 with and without a byte order mark', () => {
+		for (const prefix of ['', '\ufeff']) {
+			const bytes = new TextEncoder().encode(prefix + csv);
+			expect(decodeCsv(bytes.buffer)).toBe(csv);
+		}
+	});
+
+	it('rejects Windows-1252 and UTF-16 instead of importing damaged names', () => {
+		for (const bytes of [
+			Buffer.from(csv, 'latin1'),
+			Buffer.from('\ufeff' + csv, 'utf16le'),
+			Buffer.from('Name,Award\nAlex,First\n', 'utf16le'),
+		]) {
+			const buffer = Uint8Array.from(bytes).buffer;
+			expect(() => decodeCsv(buffer)).toThrow(CsvError);
+			expect(() => decodeCsv(buffer)).toThrow(/CSV UTF-8/);
+		}
+	});
+});
 
 describe('parseCsv', () => {
 	it('reads headers and rows', () => {

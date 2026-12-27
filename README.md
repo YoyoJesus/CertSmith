@@ -16,7 +16,7 @@ CertSmith is part of [Toolsmith](https://toolsmith.online).
 
 Certificates compile in your browser. There is no server route, database, or account.
 
-- **Uploads.** CSV files (up to 1 MB and 500 rows) and logos (PNG or JPEG, up to 2 MB) are read in the browser and never sent anywhere. They are not saved, so reloading the page clears them.
+- **Uploads.** UTF-8 CSV files (with or without a byte order mark, up to 1 MB and 500 rows) and logos (PNG or JPEG, up to 2 MB) are read in the browser and never sent anywhere. They are not saved, so reloading the page clears them.
 - **Browser storage.** The certificate form, signers, template, paper size, and small UI preferences live in `localStorage`. **More → Your data → Delete saved data** clears them.
 - **Third parties.** jsDelivr serves the Typst fonts and the Lato web font from Fontsource.
 

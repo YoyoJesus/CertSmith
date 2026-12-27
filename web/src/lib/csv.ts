@@ -24,6 +24,19 @@ export class CsvError extends Error {
 	}
 }
 
+export function decodeCsv(bytes: ArrayBuffer): string {
+	const message = 'Save the file as CSV UTF-8 and try again.';
+	let text: string;
+	try {
+		text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+	} catch {
+		throw new CsvError(message);
+	}
+	// UTF-16 without a BOM can look like valid UTF-8 with NULs between letters.
+	if (text.includes('\0')) throw new CsvError(message);
+	return text;
+}
+
 function detectDelimiter(text: string): string {
 	const counts: Record<string, number> = { ',': 0, ';': 0, '\t': 0 };
 	let inQuotes = false;
