@@ -46,6 +46,8 @@ Commands, run from `web/`:
 
 `npm install` copies the Typst WASM compiler and renderer from `node_modules` into `web/static/`. They are not committed.
 
+Fonts download only when a certificate uses them, chosen from the metadata in `web/src/lib/font-info.json`. After changing a font or updating typst.ts, regenerate it with `npx vitest run font-info -u`.
+
 ## Templates
 
 Each layout lives in `web/src/lib/templates/` and defines one Typst `certificate()` function, described in `templates/types.ts`. The generator calls it once per certificate, so a layout must fit one page at both paper sizes, including empty and 200-character fields. `src/lib/typst-compile.test.ts` compiles every layout at both sizes with hostile, empty, and long input.

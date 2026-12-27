@@ -9,6 +9,8 @@ const config = {
 		},
 	},
 	kit: {
+		// The app is one page, so its CSS (about 32 kB) ships in the HTML instead of blocking first paint on a request.
+		inlineStyleThreshold: 64 * 1024,
 		adapter: adapter({
 			// Pin the serverless runtime so builds don't depend on the local Node version.
 			runtime: 'nodejs22.x',
