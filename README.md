@@ -18,7 +18,7 @@ Certificates compile in your browser. There is no server route, database, or acc
 
 - **Uploads.** UTF-8 CSV files (with or without a byte order mark, up to 1 MB and 500 rows) and logos (PNG or JPEG, up to 2 MB) are read in the browser and never sent anywhere. They are not saved, so reloading the page clears them.
 - **Browser storage.** The certificate form, signers, template, paper size, and small UI preferences live in `localStorage`. **More → Your data → Delete saved data** clears them.
-- **Third parties.** jsDelivr serves the Typst fonts and the Lato web font from Fontsource.
+- **Fonts.** The app serves its own fonts from `web/static/fonts/`, under the licenses in [LICENSE.txt](web/static/fonts/LICENSE.txt). Nothing is loaded from a CDN.
 
 Text from the form or a CSV reaches Typst only as escaped string literals, and a logo is read from a fixed path chosen by the app, never from the uploaded file name.
 
