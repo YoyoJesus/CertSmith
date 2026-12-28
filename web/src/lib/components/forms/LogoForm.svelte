@@ -17,13 +17,14 @@
 	});
 
 	async function choose(event: Event & { currentTarget: HTMLInputElement }) {
-		const file = event.currentTarget.files?.[0];
+		const fileInput = event.currentTarget;
+		const file = fileInput.files?.[0];
 		error = '';
 		if (!file) return;
 		const result = readLogo(new Uint8Array(await file.arrayBuffer()));
 		if ('error' in result) {
 			error = result.error;
-			event.currentTarget.value = '';
+			fileInput.value = '';
 			return;
 		}
 		logo = result;

@@ -12,3 +12,11 @@ it('falls back when nothing usable is left, and caps the length', () => {
 	expect(fileStem('工程师', 'certificate')).toBe('certificate');
 	expect(fileStem('a'.repeat(100), 'x')).toHaveLength(60);
 });
+
+it('transliterates common Latin letters that do not decompose', () => {
+	expect(fileStem('Łukasz Ørsted', 'certificate')).toBe('lukasz-orsted');
+	expect(fileStem('Søren Kierkegård', 'certificate')).toBe('soren-kierkegard');
+	expect(fileStem('Weiß', 'certificate')).toBe('weiss');
+	expect(fileStem('ŁØĐẞÆŒÞÐ łøđßæœþð', 'x')).toBe('lodssaeoethd-lodssaeoethd');
+	expect(fileStem('æ'.repeat(40), 'x')).toHaveLength(60);
+});

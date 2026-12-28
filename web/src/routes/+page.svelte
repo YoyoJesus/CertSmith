@@ -32,7 +32,9 @@
 	import { getTemplate } from '$lib/templates';
 	import { generateTypstCode } from '$lib/typst-generator';
 	import {
+		certificateFieldKeys,
 		defaultCertificateData,
+		placeholderFields,
 		type CertificateData,
 		type CertificateFields,
 		type CertificateMode,
@@ -52,7 +54,7 @@
 	let isCompiling = $state(false);
 	let compileError = $state<string | null>(null);
 	let preview = $state<CompiledPreview | null>(null);
-	let isPreviewLoading = $state(false);
+	let isPreviewLoading = $state(true);
 	let clearDataOpen = $state(false);
 	let starToastOpen = $state(false);
 	let starPromptSeen = true;
@@ -93,8 +95,11 @@
 			isPreviewLoading = true;
 		},
 		onResult: (compiled) => {
+			const isFirst = !preview;
 			preview = compiled;
 			compileError = null;
+			// A blank form needs almost no fonts, so fetch the rest before the first edit asks for them.
+			if (isFirst) void compileToPreview(sampleCode()).catch(() => {});
 		},
 		onError: (error) => {
 			console.error('SVG preview failed:', error);
@@ -115,9 +120,19 @@
 		previewScheduler.schedule(previewCode);
 	});
 
+	function sampleCode(): string {
+		const signers: CertificateData['signers'] = [
+			{ name: 'Name', title: 'Title' },
+			{ name: '', title: '' },
+		];
+		return generateTypstCode({ ...data, signers }, [placeholderFields], { logoPath });
+	}
+
 	onMount(() => {
 		footerStore.loadFromStorage();
-		data = loadCertificateData(window.localStorage);
+		// Anything already here was typed into the prerendered form before the page became interactive.
+		const typed = Object.fromEntries(certificateFieldKeys.flatMap((key) => (data[key] ? [[key, data[key]]] : [])));
+		data = { ...loadCertificateData(window.localStorage), ...typed };
 		starPromptSeen = hasSeenStarPrompt(window.localStorage);
 		loaded = true;
 		initCompiler().catch((error) => {

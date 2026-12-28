@@ -1,4 +1,4 @@
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterAll, beforeEach, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => {
 	const session = {
@@ -16,13 +16,19 @@ const mocks = vi.hoisted(() => {
 		setCompilerInitOptions: vi.fn(),
 		resetShadow: vi.fn().mockResolvedValue(undefined),
 		mapShadow: vi.fn().mockResolvedValue(undefined),
-		loadFonts: vi.fn((files: string[]) => ({ files })),
+		loadFonts: vi.fn((fonts: { blob: () => Uint8Array }[], _options: unknown) => ({ fonts })),
+		initCompilerWasm: vi.fn().mockResolvedValue(undefined),
 		instances: 0,
 		session,
 	};
 });
 
-vi.mock('@myriaddreamin/typst.ts', () => ({ loadFonts: mocks.loadFonts }));
+vi.mock('@myriaddreamin/typst.ts/dist/esm/options.init.mjs', () => ({
+	loadFonts: mocks.loadFonts,
+	_resolveAssets: () => ['/fonts/LibertinusSerif-Regular.otf'],
+}));
+vi.mock('@myriaddreamin/typst-ts-web-compiler', () => ({ default: mocks.initCompilerWasm }));
+vi.mock('@myriaddreamin/typst-ts-renderer', () => ({ default: vi.fn().mockResolvedValue(undefined) }));
 
 vi.mock('@myriaddreamin/typst.ts/dist/esm/contrib/snippet.mjs', () => ({
 	TypstSnippet: class {
@@ -30,7 +36,7 @@ vi.mock('@myriaddreamin/typst.ts/dist/esm/contrib/snippet.mjs', () => ({
 			mocks.instances++;
 		}
 		setCompilerInitOptions = mocks.setCompilerInitOptions;
-		setRendererInitOptions = vi.fn();
+		getCompiler = vi.fn().mockResolvedValue({});
 		pdf = mocks.pdf;
 		resetShadow = mocks.resetShadow;
 		mapShadow = mocks.mapShadow;
@@ -40,6 +46,15 @@ vi.mock('@myriaddreamin/typst.ts/dist/esm/contrib/snippet.mjs', () => ({
 }));
 
 import { compileToPdf, compileToPreview, setDocumentFonts, setDocumentLogo } from './pdf-compiler';
+
+const fetchMock = vi.fn(async (_url: string) => new Response(new Uint8Array([7])));
+vi.stubGlobal('fetch', fetchMock);
+afterAll(() => vi.unstubAllGlobals());
+
+/** Reads the first font of the newest compiler, as Typst does when a document needs that font. */
+function useFirstFont(): Uint8Array {
+	return mocks.loadFonts.mock.lastCall![0][0].blob();
+}
 
 beforeEach(() => {
 	vi.clearAllMocks();
@@ -82,24 +97,66 @@ it.each([
 	expect(mocks.session.retrievePagesInfo).not.toHaveBeenCalled();
 });
 
-it('builds the default compiler without downloading web fonts', async () => {
-	setDocumentFonts(['Libertinus Serif', 'New Computer Modern']);
+it('downloads no fonts when the document needs none', async () => {
+	setDocumentFonts(['Lato', 'Libertinus Serif']);
 	await compileToPdf('Hi');
-	expect(mocks.loadFonts).not.toHaveBeenCalled();
+	expect(fetchMock.mock.calls.filter(([url]) => url.startsWith('/fonts/'))).toEqual([]);
 });
 
 it('builds one compiler for a web font selection and reuses it', async () => {
+	setDocumentFonts(['Carlito', 'Libertinus Serif']);
 	const before = mocks.instances;
-	setDocumentFonts(['Lato', 'Libertinus Serif']);
 	await compileToPdf('Hi');
 	await compileToPreview('Hi');
 
 	expect(mocks.instances).toBe(before + 1);
 	expect(mocks.loadFonts).toHaveBeenCalledTimes(1);
-	const [files] = mocks.loadFonts.mock.calls[0];
-	expect(files).toHaveLength(4);
-	expect(files.every((file: string) => file.includes('/lato@'))).toBe(true);
-	expect(mocks.setCompilerInitOptions).toHaveBeenCalledWith(expect.objectContaining({ beforeBuild: [{ files }] }));
+	const [fonts, options] = mocks.loadFonts.mock.calls[0];
+	expect(options).toEqual({ assets: false });
+	expect(fonts).toHaveLength(5);
+	expect(fonts[0]).toMatchObject({ info: [{ family: 'Carlito' }] });
+	expect(fonts[4]).toMatchObject({ info: [{ family: 'Libertinus Serif' }] });
+	expect(mocks.setCompilerInitOptions).toHaveBeenCalledWith({ beforeBuild: [{ fonts }] });
+});
+
+it('downloads a font the document needs, then compiles again with it', async () => {
+	setDocumentFonts(['Roboto']);
+	const seen: number[] = [];
+	mocks.pdf.mockImplementation(async () => {
+		seen.push(useFirstFont().length);
+		return new Uint8Array([seen.length]);
+	});
+	await expect(compileToPdf('Hi')).resolves.toEqual(new Uint8Array([2]));
+	await compileToPdf('Again');
+	mocks.pdf.mockReset().mockResolvedValue(new Uint8Array([1]));
+
+	expect(seen).toEqual([0, 1, 1]);
+	expect(fetchMock.mock.calls).toEqual([['/fonts/roboto-latin-400-normal.ttf']]);
+});
+
+it('reports a font that cannot be downloaded instead of leaving its text out, and can retry', async () => {
+	setDocumentFonts(['Open Sans']);
+	mocks.pdf.mockImplementation(async () => {
+		useFirstFont();
+		return new Uint8Array([1]);
+	});
+	fetchMock.mockResolvedValueOnce(new Response('missing', { status: 404 }));
+	await expect(compileToPdf('Hi')).rejects.toThrow(/open-sans.*could not be downloaded/);
+	await expect(compileToPdf('Hi')).resolves.toEqual(new Uint8Array([1]));
+	mocks.pdf.mockReset().mockResolvedValue(new Uint8Array([1]));
+});
+
+it('shares one WASM download between compilers and retries it after a failure', async () => {
+	vi.resetModules();
+	const fresh = await import('./pdf-compiler');
+	mocks.initCompilerWasm.mockRejectedValueOnce(new Error('offline'));
+	await expect(fresh.compileToPdf('Hi')).rejects.toThrow('offline');
+	await fresh.compileToPdf('Hi');
+	fresh.setDocumentFonts(['Lato']);
+	await fresh.compileToPdf('Hi');
+
+	expect(mocks.initCompilerWasm).toHaveBeenCalledTimes(2);
+	expect(fetchMock).toHaveBeenCalledTimes(2);
 });
 
 it('maps the logo at its fixed path before compiling, and clears it when removed', async () => {

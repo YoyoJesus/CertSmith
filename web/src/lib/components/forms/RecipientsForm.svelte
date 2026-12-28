@@ -3,6 +3,7 @@
 	import {
 		MAX_CSV_BYTES,
 		CsvError,
+		decodeCsv,
 		guessMapping,
 		parseCsv,
 		type BulkResult,
@@ -41,7 +42,7 @@
 		loading = true;
 		let focusReplacement = false;
 		try {
-			const parsed = parseCsv(await file.text());
+			const parsed = parseCsv(decodeCsv(await file.arrayBuffer()));
 			focusReplacement =
 				!table && (document.activeElement === chooseButton || document.activeElement === document.body);
 			table = parsed;
