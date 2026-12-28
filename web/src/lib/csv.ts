@@ -214,6 +214,10 @@ export interface BulkResult {
 	warnings: string[];
 }
 
+export function canDownloadBulk(bulk: BulkResult | null): boolean {
+	return bulk !== null && bulk.records.length > 0 && bulk.errors.length === 0;
+}
+
 const LISTED_ROWS = 10;
 
 /** "Row 4 has", "Rows 4 and 9 have", "Rows 4, 9, 12 and 3 more have". */

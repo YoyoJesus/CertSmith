@@ -33,6 +33,7 @@
 		onClearData: () => void;
 	} = $props();
 
+	let downloadsDisabled = $derived(isCompiling || !canDownload);
 	let menuOpen = $state(false);
 	let menuButton = $state<HTMLButtonElement>();
 	let menuPanel = $state<HTMLDivElement>();
@@ -106,13 +107,16 @@
 	});
 </script>
 
-{#snippet menuItem(label: string, hint: string, action: () => void)}
+{#snippet menuItem(label: string, hint: string, action: () => void, unavailable = false)}
 	<button
 		type="button"
 		role="menuitem"
 		tabindex="-1"
-		class="menu-item block w-full text-left hover:bg-gray-100 focus:bg-blue-50 focus:outline-none"
-		onclick={() => choose(action)}
+		aria-disabled={unavailable}
+		class="menu-item block w-full text-left hover:bg-gray-100 focus:bg-blue-50 focus:outline-none aria-disabled:cursor-not-allowed aria-disabled:opacity-60"
+		onclick={() => {
+			if (!unavailable) choose(action);
+		}}
 	>
 		<span class="block text-sm font-medium text-gray-900">{label}</span>
 		<span class="block text-xs text-gray-500">{hint}</span>
@@ -180,11 +184,7 @@
 						<path stroke-linecap="round" stroke-linejoin="round" d="m5 7.5 5 5 5-5" />
 					</svg>
 				</button>
-				<button
-					class="primary compact text-sm disabled:opacity-60"
-					onclick={onDownload}
-					disabled={isCompiling || !canDownload}
-				>
+				<button class="primary compact text-sm disabled:opacity-60" onclick={onDownload} disabled={downloadsDisabled}>
 					{isCompiling ? 'Generating...' : 'Download PDF'}
 				</button>
 				{#if menuOpen}
@@ -202,7 +202,12 @@
 					>
 						<div role="group" aria-labelledby="header-menu-formats">
 							<p id="header-menu-formats" class="menu-heading">Other formats</p>
-							{@render menuItem('Download Typst', 'Typst source for the certificates in the preview', onDownloadTypst)}
+							{@render menuItem(
+								'Download Typst',
+								'Typst source for every certificate',
+								onDownloadTypst,
+								downloadsDisabled,
+							)}
 						</div>
 						<div class="my-1 border-t border-gray-200" role="separator"></div>
 						<div role="group" aria-labelledby="header-menu-view">

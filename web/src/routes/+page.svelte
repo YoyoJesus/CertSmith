@@ -26,7 +26,7 @@
 	import { loadCertificateData, saveCertificateData } from '$lib/certificate-store';
 	import { OWNED_LOCAL_STORAGE_KEYS, removeOwnedStorageKeys } from '$lib/clear-browser-data';
 	import { hasSeenStarPrompt, markStarPromptSeen } from '$lib/star-prompt';
-	import { buildRecords, type ColumnMapping, type CsvTable } from '$lib/csv';
+	import { buildRecords, canDownloadBulk, type ColumnMapping, type CsvTable } from '$lib/csv';
 	import { fileStem } from '$lib/filename';
 	import type { Logo } from '$lib/logo';
 	import { getTemplate } from '$lib/templates';
@@ -75,7 +75,7 @@
 	let previewRecords = $derived(mode === 'bulk' ? records.slice(0, BULK_PREVIEW_COUNT) : records);
 	let logoPath = $derived(logo?.path ?? null);
 	let previewCode = $derived(generateTypstCode(data, previewRecords, { logoPath }));
-	let canDownload = $derived(records.length > 0 && (mode === 'single' || (bulk !== null && bulk.errors.length === 0)));
+	let canDownload = $derived(mode === 'single' || canDownloadBulk(bulk));
 	let previewNote = $derived(
 		mode === 'bulk' && records.length > previewRecords.length
 			? `Showing the first ${previewRecords.length} of ${records.length}. The PDF has all of them.`
@@ -183,6 +183,7 @@
 	}
 
 	function downloadTypstFile() {
+		if (!canDownload || isCompiling) return;
 		const source = generateTypstCode(data, records, { logoPath });
 		downloadBlob(new Blob([source], { type: 'text/plain;charset=utf-8' }), downloadName('typ'));
 	}
