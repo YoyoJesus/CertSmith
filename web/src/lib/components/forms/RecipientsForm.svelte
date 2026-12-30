@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import {
 		MAX_CSV_BYTES,
 		CsvError,
@@ -25,6 +26,8 @@
 	const maxMegabytes = MAX_CSV_BYTES / (1024 * 1024);
 
 	let fileInput = $state<HTMLInputElement>();
+	let chooseButton = $state<HTMLButtonElement>();
+	let replaceButton = $state<HTMLButtonElement>();
 	let loadError = $state('');
 	let loading = $state(false);
 
@@ -37,8 +40,11 @@
 			return;
 		}
 		loading = true;
+		let focusReplacement = false;
 		try {
 			const parsed = parseCsv(decodeCsv(await file.arrayBuffer()));
+			focusReplacement =
+				!table && (document.activeElement === chooseButton || document.activeElement === document.body);
 			table = parsed;
 			mapping = guessMapping(parsed.headers);
 			fileName = file.name;
@@ -48,6 +54,16 @@
 		} finally {
 			loading = false;
 		}
+		if (focusReplacement) {
+			await tick();
+			replaceButton?.focus();
+		}
+	}
+
+	function openFilePicker(event: MouseEvent & { currentTarget: HTMLButtonElement }) {
+		if (loading) return;
+		event.currentTarget.focus();
+		fileInput?.click();
 	}
 
 	function onPick(event: Event) {
@@ -57,11 +73,13 @@
 		if (file) void loadFile(file);
 	}
 
-	function removeFile() {
+	async function removeFile() {
 		table = null;
 		mapping = {};
 		fileName = '';
 		loadError = '';
+		await tick();
+		chooseButton?.focus();
 	}
 
 	function setColumn(key: CertificateFieldKey, header: string) {
@@ -94,7 +112,13 @@
 					<p class="text-gray-600">{plural(table.rows.length, 'row')}, {plural(table.headers.length, 'column')}</p>
 				</div>
 				<div class="flex gap-2">
-					<button type="button" class="editor-action" onclick={() => fileInput?.click()} disabled={loading}>
+					<button
+						bind:this={replaceButton}
+						type="button"
+						class="editor-action"
+						onclick={openFilePicker}
+						aria-disabled={loading}
+					>
 						Replace file
 					</button>
 					<button type="button" class="editor-action-danger" onclick={removeFile}>Remove file</button>
@@ -107,11 +131,12 @@
 					column to give each person their own award.
 				</p>
 				<button
+					bind:this={chooseButton}
 					type="button"
 					class="primary editor-add"
 					aria-describedby={`${uid}-file-hint`}
-					onclick={() => fileInput?.click()}
-					disabled={loading}
+					onclick={openFilePicker}
+					aria-disabled={loading}
 				>
 					{loading ? 'Reading file...' : 'Choose CSV file'}
 				</button>
