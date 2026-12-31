@@ -2,7 +2,7 @@
 
 A certificate maker for clubs and events: participation, winner, and completion certificates, one at a time or one per row of a CSV, with live Typst rendering and PDF export.
 
-CertSmith is part of [Toolsmith](https://toolsmith.online).
+Use it at [cert.toolsmith.online](https://cert.toolsmith.online/). CertSmith is part of [Toolsmith](https://www.toolsmith.online/).
 
 ## Features
 
@@ -11,6 +11,8 @@ CertSmith is part of [Toolsmith](https://toolsmith.online).
 - Three layouts (Classic, Modern, Award) with an adjustable accent color, on US Letter or A4, landscape.
 - **From CSV:** load an attendee export, map its columns to certificate fields (an "Award Type" or "Category" column gives each person their own award), preview the first few, and download one combined PDF with a page per row. Columns you don't map use the form values. Blank or missing recipient names are reported by spreadsheet row before you can download.
 - Export PDF or Typst source.
+
+The [hackathon guide](https://cert.toolsmith.online/hackathon-certificates) shows how to set up one file for winners, sponsor prizes, and participants.
 
 ## Privacy
 
@@ -59,7 +61,9 @@ Each layout lives in `web/src/lib/templates/` and defines one Typst `certificate
 
 ## Deployment
 
-The app in `web/` deploys to Vercel with `@sveltejs/adapter-vercel` as a prerendered static page. `web/vercel.json` sets the cross-origin isolation headers the Typst compiler needs and serves `.wasm` files with the right content type.
+The app in `web/` deploys to Vercel with `@sveltejs/adapter-vercel` as a prerendered static page. `web/vercel.json` sets the cross-origin isolation headers the Typst compiler needs and serves `.wasm` files with the right content type. The Vercel build compresses those files with `web/scripts/compress-wasm.js`, so `web/vercel.json` also sends them with `Content-Encoding: br`.
+
+The live address is set in `web/src/lib/site.ts`, `web/static/robots.txt`, and `web/static/sitemap.xml`. Tests check that they agree.
 
 ## Community
 

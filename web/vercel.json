@@ -1,5 +1,5 @@
 {
-	"buildCommand": "npm run build",
+	"buildCommand": "node scripts/copy-wasm.js && node scripts/compress-wasm.js && vite build",
 	"outputDirectory": "build",
 	"framework": "sveltekit",
 	"headers": [
@@ -12,7 +12,10 @@
 		},
 		{
 			"source": "/(.*).wasm",
-			"headers": [{ "key": "Content-Type", "value": "application/wasm" }]
+			"headers": [
+				{ "key": "Content-Type", "value": "application/wasm" },
+				{ "key": "Content-Encoding", "value": "br" }
+			]
 		}
 	]
 }

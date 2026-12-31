@@ -39,11 +39,11 @@ export const modern: CertificateTemplate = {
         line(length: 100%, stroke: 0.75pt + rgb("#9ca3af"))
         v(9pt)
         if s.name != "" {
-          block(height: 14pt, clip: true, text(size: 11pt, weight: "bold", fill: ink, s.name))
+          block(height: 14pt, outset: (top: 4pt), clip: true, text(size: 11pt, weight: "bold", fill: ink, s.name))
         }
         if s.title != "" {
           v(4pt)
-          block(height: 12pt, clip: true, text(size: 9pt, fill: muted, s.title))
+          block(height: 12pt, outset: (top: 3pt), clip: true, text(size: 9pt, fill: muted, s.title))
         }
       })),
     )

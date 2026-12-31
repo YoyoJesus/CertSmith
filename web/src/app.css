@@ -96,7 +96,7 @@ button.danger {
 	@apply hover:border-red-200 hover:bg-red-50 hover:text-red-700 focus-visible:outline-red-500;
 }
 
-.editor-form .editor-action:disabled {
+.editor-form .editor-action[aria-disabled='true'] {
 	@apply cursor-not-allowed opacity-60;
 }
 

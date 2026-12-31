@@ -1,9 +1,12 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import AboutTool from '$lib/components/AboutTool.svelte';
 	import AppHeader from '$lib/components/AppHeader.svelte';
 	import AppFooter from '$lib/components/AppFooter.svelte';
 	import ClearDataModal from '$lib/components/ClearDataModal.svelte';
+	import MobileWarning from '$lib/components/MobileWarning.svelte';
 	import PreviewPanel from '$lib/components/PreviewPanel.svelte';
+	import Seo from '$lib/components/Seo.svelte';
 	import StarToast from '$lib/components/StarToast.svelte';
 	import TabBar from '$lib/components/TabBar.svelte';
 	import CertificateForm from '$lib/components/forms/CertificateForm.svelte';
@@ -216,10 +219,18 @@
 	}
 </script>
 
+<Seo
+	title="Bulk Certificate Maker from CSV, Free PDF | CertSmith"
+	description="Make event certificates in bulk from a CSV, or one at a time, and download a print-ready PDF. Free, no account, and your files stay in your browser."
+	path="/"
+/>
+
+<MobileWarning />
+
 <!--
-	Locked to the viewport from lg up so the page itself never scrolls: main takes
-	the leftover space and the two panels scroll inside it. Below lg the panels stack,
-	so the page scrolls normally there.
+	The editor fills exactly one viewport from lg up: main takes the leftover space and
+	the two panels scroll inside it. Below lg the panels stack, so the page scrolls
+	through them. AboutTool follows the editor at every width.
 -->
 <div class="min-h-screen lg:h-screen lg:overflow-hidden bg-gray-100 flex flex-col">
 	<AppHeader
@@ -238,7 +249,9 @@
 	<main class="w-full max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8 lg:flex-1 lg:min-h-0">
 		<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:h-full lg:min-h-0">
 			<!-- Form Panel -->
-			<div class="bg-white rounded-lg shadow p-6 overflow-auto max-h-[calc(100vh-10rem)] lg:max-h-none lg:h-full">
+			<div
+				class="bg-white rounded-lg shadow p-6 overflow-auto lg:overscroll-contain max-h-[calc(100vh-10rem)] lg:max-h-none lg:h-full"
+			>
 				<TabBar {tabs} bind:activeTab />
 
 				{#if activeTab === 'recipients' && mode === 'bulk'}
@@ -271,3 +284,5 @@
 	<ClearDataModal bind:open={clearDataOpen} onConfirm={clearBrowserData} />
 	<StarToast bind:open={starToastOpen} />
 </div>
+
+<AboutTool />

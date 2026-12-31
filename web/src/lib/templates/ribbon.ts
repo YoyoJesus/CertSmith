@@ -24,7 +24,7 @@ export const ribbon: CertificateTemplate = {
     let s = size
     while s > lo and not ok(s) { s = s * 0.94 }
     if s < lo { s = lo }
-    block(width: 100%, height: calc.min(height-at(s), limit), clip: true, align(center, make(s)))
+    block(width: 100%, height: calc.min(height-at(s), limit), outset: (top: s * 0.3), clip: true, align(center, make(s)))
   })
 
   let diamond(d, fill) = box(width: d, height: d, place(center + horizon, rotate(45deg, square(size: d * 0.7071, fill: fill))))
