@@ -3,6 +3,8 @@
 	import { MAX_CSV_BYTES, MAX_CSV_ROWS } from '$lib/csv';
 	import { SITE_URL, TOOLSMITH_URL } from '$lib/site';
 
+	const linkClass =
+		'rounded-sm text-blue-700 underline underline-offset-2 hover:text-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600';
 	const maxMegabytes = MAX_CSV_BYTES / (1024 * 1024);
 	const sampleCsv = `Name,Award
 Alex Example,Certificate of Participation
@@ -37,7 +39,7 @@ Sam Sample,Best Hardware Hack`;
 
 <section id="about" aria-labelledby="about-heading" class="border-t border-gray-200 bg-white text-gray-700">
 	<div class="mx-auto flex max-w-7xl flex-col gap-12 px-4 py-12 sm:px-6 lg:px-8">
-		<div class="grid gap-8 lg:grid-cols-2 lg:gap-12">
+		<div class="grid items-start gap-8 lg:grid-cols-2 lg:gap-12">
 			<div class="min-w-0">
 				<h2 id="about-heading" class="text-2xl font-bold text-gray-900">How to make certificates from a CSV</h2>
 				<ol class="mt-4 list-decimal space-y-3 pl-5">
@@ -54,11 +56,7 @@ Sam Sample,Best Hardware Hack`;
 				</ol>
 				<p class="mt-4">
 					Running a hackathon? See
-					<a
-						href="/hackathon-certificates"
-						target="_blank"
-						class="text-blue-700 underline underline-offset-2 hover:text-blue-900"
-					>
+					<a href="/hackathon-certificates" target="_blank" class={linkClass}>
 						how to handle winners, teams, and sponsor prizes
 					</a> in one file.
 				</p>
@@ -111,7 +109,7 @@ Sam Sample,Best Hardware Hack`;
 							href="https://typst.app"
 							target="_blank"
 							rel="noopener noreferrer"
-							class="text-blue-700 underline underline-offset-2 hover:text-blue-900"
+							class={linkClass}
 						>
 							Typst
 						</a> source and change the layout yourself.
@@ -121,7 +119,7 @@ Sam Sample,Best Hardware Hack`;
 		</div>
 
 		<div>
-			<h2 class="text-2xl font-bold text-gray-900">Questions</h2>
+			<h2 class="text-2xl font-bold text-gray-900">Frequently asked questions</h2>
 			<dl class="mt-4 grid gap-x-12 gap-y-6 md:grid-cols-2">
 				<div>
 					<dt class="font-semibold text-gray-900">Is it free?</dt>
@@ -131,7 +129,7 @@ Sam Sample,Best Hardware Hack`;
 							href="https://github.com/YoyoJesus/CertSmith"
 							target="_blank"
 							rel="noopener noreferrer"
-							class="text-blue-700 underline underline-offset-2 hover:text-blue-900"
+							class={linkClass}
 						>
 							code is open source
 						</a>.
@@ -174,16 +172,11 @@ Sam Sample,Best Hardware Hack`;
 			</dl>
 		</div>
 
-		<p class="border-t border-gray-200 pt-6">
-			CertSmith is part of Toolsmith, a set of free tools for work and projects.
-			<a
-				href={TOOLSMITH_URL}
-				target="_blank"
-				rel="noopener noreferrer"
-				class="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900"
-			>
-				More free tools
+		<nav aria-label="Related links" class="flex flex-wrap gap-x-6 gap-y-3 border-t border-gray-200 pt-6">
+			<a href="/hackathon-certificates" target="_blank" class={linkClass}>
+				Hackathon certificates for winners and participants
 			</a>
-		</p>
+			<a href={TOOLSMITH_URL} target="_blank" rel="noopener noreferrer" class={linkClass}>More free tools</a>
+		</nav>
 	</div>
 </section>
