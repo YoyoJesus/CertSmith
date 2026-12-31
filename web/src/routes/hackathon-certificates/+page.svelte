@@ -1,8 +1,7 @@
 <script lang="ts">
 	import Seo from '$lib/components/Seo.svelte';
 	import { parseCsv } from '$lib/csv';
-	import exampleCsv from '$lib/hackathon-example.csv?raw';
-	import exampleUrl from '$lib/hackathon-example.csv?url&no-inline';
+	import exampleCsv from '../../../static/hackathon-certificates.csv?raw';
 	import { TOOLSMITH_URL } from '$lib/site';
 
 	const example = parseCsv(exampleCsv);
@@ -58,9 +57,8 @@
 				</table>
 			</div>
 			<p class="mt-3">
-				<a href={exampleUrl} download="hackathon-certificates.csv" class="font-medium {linkClass}">
-					Download this example CSV
-				</a>
+				<!-- Vercel names downloads after the served file, which overrides the download attribute. -->
+				<a href="/hackathon-certificates.csv" download class="font-medium {linkClass}"> Download this example CSV </a>
 			</p>
 			<dl class="mt-6 space-y-5">
 				<div>
