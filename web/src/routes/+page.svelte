@@ -4,6 +4,7 @@
 	import AppHeader from '$lib/components/AppHeader.svelte';
 	import AppFooter from '$lib/components/AppFooter.svelte';
 	import ClearDataModal from '$lib/components/ClearDataModal.svelte';
+	import MobileWarning from '$lib/components/MobileWarning.svelte';
 	import PreviewPanel from '$lib/components/PreviewPanel.svelte';
 	import Seo from '$lib/components/Seo.svelte';
 	import StarToast from '$lib/components/StarToast.svelte';
@@ -222,6 +223,8 @@
 	description="Make event certificates in bulk from a CSV, or one at a time, and download a print-ready PDF. Free, no account, and your files stay in your browser."
 	path="/"
 />
+
+<MobileWarning />
 
 <!--
 	The editor fills exactly one viewport from lg up: main takes the leftover space and

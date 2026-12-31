@@ -52,6 +52,16 @@ Sam Sample,Best Hardware Hack`;
 					<li>Add up to two signers and a logo, then pick a layout, paper size, and accent color.</li>
 					<li>Check the first few in the preview, then download one PDF with a page for each person.</li>
 				</ol>
+				<p class="mt-4">
+					Running a hackathon? See
+					<a
+						href="/hackathon-certificates"
+						target="_blank"
+						class="text-blue-700 underline underline-offset-2 hover:text-blue-900"
+					>
+						how to handle winners, teams, and sponsor prizes
+					</a> in one file.
+				</p>
 				<h3 class="mt-6 font-semibold text-gray-900">Example file</h3>
 				<pre
 					class="mt-2 overflow-x-auto rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm text-gray-800">{sampleCsv}</pre>
