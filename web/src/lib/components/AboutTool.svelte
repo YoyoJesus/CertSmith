@@ -99,6 +99,8 @@ Sam Sample,Best Hardware Hack`;
 					<dd class="mt-1">
 						Besides the PDF, you can download the <a
 							href="https://typst.app"
+							target="_blank"
+							rel="noopener noreferrer"
 							class="text-blue-700 underline underline-offset-2 hover:text-blue-900"
 						>
 							Typst
@@ -117,6 +119,8 @@ Sam Sample,Best Hardware Hack`;
 						Yes. There is no account, payment, or watermark, and the
 						<a
 							href="https://github.com/YoyoJesus/CertSmith"
+							target="_blank"
+							rel="noopener noreferrer"
 							class="text-blue-700 underline underline-offset-2 hover:text-blue-900"
 						>
 							code is open source
@@ -162,7 +166,12 @@ Sam Sample,Best Hardware Hack`;
 
 		<p class="border-t border-gray-200 pt-6">
 			CertSmith is part of Toolsmith, a set of free tools for work and projects.
-			<a href={TOOLSMITH_URL} class="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900">
+			<a
+				href={TOOLSMITH_URL}
+				target="_blank"
+				rel="noopener noreferrer"
+				class="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900"
+			>
 				More free tools
 			</a>
 		</p>

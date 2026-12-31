@@ -218,6 +218,9 @@
 							)}
 							<a
 								href={TOOLSMITH_URL}
+								target="_blank"
+								rel="noopener noreferrer"
+								onclick={() => closeMenu()}
 								role="menuitem"
 								tabindex="-1"
 								class="menu-item block hover:bg-gray-100 focus:bg-blue-50 focus:outline-none"
