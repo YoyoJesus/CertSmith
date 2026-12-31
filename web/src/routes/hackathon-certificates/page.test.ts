@@ -2,10 +2,10 @@ import { readFileSync } from 'node:fs';
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import { buildRecords, guessMapping, parseCsv } from '$lib/csv';
-import exampleCsv from '$lib/hackathon-example.csv?raw';
 import { SITE_URL } from '$lib/site';
 import { placeholderFields } from '$lib/types';
 import HomePage from '../+page.svelte';
+import exampleCsv from '../../../static/hackathon-certificates.csv?raw';
 import Page from './+page.svelte';
 
 const path = '/hackathon-certificates';
@@ -20,6 +20,7 @@ describe('hackathon certificates page', () => {
 	});
 
 	it('offers an example file that works the way the page says', () => {
+		expect(render(Page).body).toContain('href="/hackathon-certificates.csv" download');
 		const table = parseCsv(exampleCsv);
 		const mapping = guessMapping(table.headers);
 		expect(mapping).toEqual({ recipient: 'Name', award: 'Award', org: 'Organization' });
