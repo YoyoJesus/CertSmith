@@ -2,7 +2,7 @@
 
 A certificate maker for clubs and events: participation, winner, and completion certificates, one at a time or one per row of a CSV, with live Typst rendering and PDF export.
 
-CertSmith is part of [Toolsmith](https://toolsmith.online).
+Use it at [cert.toolsmith.online](https://cert.toolsmith.online/). CertSmith is part of [Toolsmith](https://www.toolsmith.online/).
 
 ## Features
 
@@ -60,6 +60,8 @@ Each layout lives in `web/src/lib/templates/` and defines one Typst `certificate
 ## Deployment
 
 The app in `web/` deploys to Vercel with `@sveltejs/adapter-vercel` as a prerendered static page. `web/vercel.json` sets the cross-origin isolation headers the Typst compiler needs and serves `.wasm` files with the right content type. The Vercel build compresses those files with `web/scripts/compress-wasm.js`, so `web/vercel.json` also sends them with `Content-Encoding: br`.
+
+The live address is set in `web/src/lib/site.ts`, `web/static/robots.txt`, and `web/static/sitemap.xml`. Tests check that they agree.
 
 ## Community
 
