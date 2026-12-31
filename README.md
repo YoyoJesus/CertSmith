@@ -12,6 +12,8 @@ Use it at [cert.toolsmith.online](https://cert.toolsmith.online/). CertSmith is 
 - **From CSV:** load an attendee export, map its columns to certificate fields (an "Award Type" or "Category" column gives each person their own award), preview the first few, and download one combined PDF with a page per row. Columns you don't map use the form values. Blank or missing recipient names are reported by spreadsheet row before you can download.
 - Export PDF or Typst source.
 
+The [hackathon guide](https://cert.toolsmith.online/hackathon-certificates) shows how to set up one file for winners, sponsor prizes, and participants.
+
 ## Privacy
 
 Certificates compile in your browser. There is no server route, database, or account.
