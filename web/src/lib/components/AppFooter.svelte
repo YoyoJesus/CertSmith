@@ -4,6 +4,7 @@
 -->
 <script lang="ts">
 	import { footerStore } from '$lib/footer-store';
+	import { TOOLSMITH_URL } from '$lib/site';
 
 	function hide() {
 		footerStore.toggle();
@@ -43,6 +44,8 @@
 				</span>
 				<span>by {@render external('https://asternberg.xyz', 'Austin Sternberg')} {@render middot()}</span>
 				<span>Built with {@render external('https://typst.app', 'Typst')} {@render middot()}</span>
+				<span><a href="#about" class="footer-link {linkClass}">How it works</a> {@render middot()}</span>
+				<span>{@render external(TOOLSMITH_URL, 'More free tools')} {@render middot()}</span>
 				<span>Certificates are built in your browser. Your CSV and logo are not uploaded anywhere.</span>
 			</div>
 
