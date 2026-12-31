@@ -102,7 +102,8 @@ export const classic: CertificateTemplate = {
       }
     }
 
-    place(top + left, dx: pad, dy: pad, block(width: cw, height: ch, clip: true, breakable: false,
+    // Accents and descenders extend past the measured text, so the clip area needs an outset.
+    place(top + left, dx: pad, dy: pad, block(width: cw, height: ch, outset: 0.15in, clip: true, breakable: false,
       grid(columns: (100%,), rows: (auto, 1fr, auto), header, align(center + horizon, middle), footer)))
   })
 }

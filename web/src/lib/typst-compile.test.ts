@@ -1,6 +1,6 @@
 // Compiles every template at both paper sizes with the real Typst WASM compiler, including hostile and empty
-// input. No fonts are loaded so the test runs offline; glyphs are missing, which is enough to catch errors.
-import { readFileSync } from 'node:fs';
+// input. Fonts come from `static/`, so the test runs offline.
+import { readdirSync, readFileSync } from 'node:fs';
 import { loadFonts } from '@myriaddreamin/typst.ts';
 import { TypstSnippet } from '@myriaddreamin/typst.ts/dist/esm/contrib/snippet.mjs';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -52,13 +52,52 @@ const signerSets: Record<string, [Signer, Signer]> = {
 	],
 };
 
+const fonts = readdirSync('static/fonts')
+	.filter((file) => /^(LibertinusSerif|lato)-/.test(file))
+	.map((file) => new Uint8Array(readFileSync(`static/fonts/${file}`)));
+
+/** Returns the text runs whose glyph outlines cross the top or bottom of a clip area around them. */
+function cutOffText(svg: string): string[] {
+	const glyphs = new Map(
+		[...svg.matchAll(/<path id="([^"]+)" class="outline_glyph" d="([^"]*)"/g)].map(([, id, d]) => {
+			const ys = (d.match(/-?[\d.]+/g) ?? []).filter((_, i) => i % 2 === 1).map(Number);
+			return [id, ys];
+		}),
+	);
+	const cut: string[] = [];
+	const groups = [{ y: 0, top: -Infinity, bottom: Infinity, scale: 0, ink: [] as number[] }];
+	for (const [tag, text] of svg.matchAll(
+		/<\/?g\b[^>]*>|<clipPath[^>]*><path d="[^"]*"|<use [^>]*>|<h5:div[^>]*>([^<]*)/g,
+	)) {
+		const group = groups[groups.length - 1];
+		if (tag === '</g>') {
+			groups.pop();
+		} else if (tag.startsWith('<g')) {
+			const y = group.y + Number(tag.match(/translate\([^,]+,([^)]+)\)/)?.[1] ?? 0);
+			const scale = Number(tag.match(/class="typst-text".*scale\(([^,]+),/)?.[1] ?? 0);
+			groups.push({ ...group, y, scale, ink: scale ? [] : group.ink });
+		} else if (tag.startsWith('<clipPath')) {
+			const ys = [...tag.matchAll(/[ML] \S+ (-?[\d.]+)/g)].slice(1).map(([, y]) => group.y + Number(y));
+			group.top = Math.max(group.top, Math.min(...ys));
+			group.bottom = Math.min(group.bottom, Math.max(...ys));
+		} else if (tag.startsWith('<use')) {
+			for (const y of glyphs.get(tag.match(/href="#([^"]+)"/)?.[1] ?? '') ?? []) {
+				group.ink.push(group.y - y * group.scale);
+			}
+		} else if (Math.min(...group.ink) < group.top || Math.max(...group.ink) > group.bottom) {
+			cut.push(text);
+		}
+	}
+	return cut;
+}
+
 let snippet: TypstSnippet;
 
 beforeAll(async () => {
 	snippet = new TypstSnippet();
 	snippet.setCompilerInitOptions({
 		getModule: () => readFileSync(COMPILER_WASM).buffer,
-		beforeBuild: [loadFonts([], { assets: false })],
+		beforeBuild: [loadFonts(fonts, { assets: false })],
 	});
 	snippet.setRendererInitOptions({ getModule: () => readFileSync(RENDERER_WASM).buffer });
 	await snippet.mapShadow('/logo.png', PNG_1X1);
@@ -75,6 +114,26 @@ describe.each(templates.map((template) => template.id))('%s template', (template
 				const pages = svg.match(/class="typst-page/g)?.length ?? 0;
 				expect(pages, `${signers} signers, logo ${logoPath}`).toBe(inputs.length);
 			}
+		}
+	});
+
+	it.each(paperSizes)('keeps accents and descenders whole on %s', { timeout: 120000 }, async (paper) => {
+		const fields = { recipient: '�gy', award: '�q', event: '�gypt', date: '�y', org: '�q' };
+		const signerSets: [Signer, Signer][] = [
+			[
+				{ name: '�quipe Quigley', title: '�q Faculty' },
+				{ name: 'Peggy', title: '' },
+			],
+			[
+				{ name: 'Peggy', title: '' },
+				{ name: '', title: '' },
+			],
+		];
+		for (const signers of signerSets) {
+			const data = { ...defaultCertificateData(), template, paper, signers };
+			const svg = await snippet.svg({ mainContent: generateTypstCode(data, [fields], { logoPath: null }) });
+			expect(svg).toContain('Peggy</h5:div>');
+			expect(cutOffText(svg)).toEqual([]);
 		}
 	});
 });
