@@ -48,6 +48,8 @@ Commands, run from `web/`:
 
 `npm install` copies the Typst WASM compiler and renderer from `node_modules` into `web/static/`. They are not committed.
 
+The header, footer, tabs, preview panel, dialogs, and form styles come from [SmithUI](https://github.com/YoyoJesus/SmithUI), the shared component package for the Toolsmith sites. It is installed from the packed copy in `web/vendor/`.
+
 Fonts download only when a certificate uses them, chosen from the metadata in `web/src/lib/font-info.json`. After changing a font or updating typst.ts, regenerate it with `npx vitest run font-info -u`.
 
 ## Templates
