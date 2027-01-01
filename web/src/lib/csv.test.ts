@@ -1,5 +1,14 @@
 import { describe, it, expect } from 'vitest';
-import { MAX_CSV_ROWS, CsvError, buildRecords, decodeCsv, guessMapping, parseCsv, type CsvTable } from './csv';
+import {
+	MAX_CSV_ROWS,
+	CsvError,
+	buildRecords,
+	canDownloadBulk,
+	decodeCsv,
+	guessMapping,
+	parseCsv,
+	type CsvTable,
+} from './csv';
 import { MAX_FIELD_LENGTH, type CertificateFields } from './types';
 
 const defaults: CertificateFields = {
@@ -216,5 +225,23 @@ describe('buildRecords', () => {
 	it('keeps formula-like text as plain data', () => {
 		const result = buildRecords(parseCsv('Name\n=1+1\n@Sam'), { recipient: 'Name' }, defaults);
 		expect(result.records.map((r) => r.recipient)).toEqual(['=1+1', '@Sam']);
+	});
+});
+
+describe('bulk downloads', () => {
+	function recipients(csv: string) {
+		const table = parseCsv(csv);
+		return buildRecords(table, guessMapping(table.headers), defaults);
+	}
+
+	it('blocks missing data and rows without a recipient', () => {
+		expect(canDownloadBulk(null)).toBe(false);
+		expect(canDownloadBulk(recipients('Name,Award\nAlex,First\n,Second'))).toBe(false);
+	});
+
+	it('allows all valid records, including those beyond the preview', () => {
+		const bulk = recipients('Name\nAlex\nBailey\nCharlie\nDana');
+		expect(canDownloadBulk(bulk)).toBe(true);
+		expect(bulk.records).toHaveLength(4);
 	});
 });

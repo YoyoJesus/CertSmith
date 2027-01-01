@@ -36,7 +36,7 @@
 	import { loadCertificateData, saveCertificateData } from '$lib/certificate-store';
 	import { REPO_URL, TOOLSMITH_URL } from '$lib/site';
 	import { OWNED_LOCAL_STORAGE_KEYS, STAR_PROMPT_STORAGE_KEY } from '$lib/storage-keys';
-	import { buildRecords, type ColumnMapping, type CsvTable } from '$lib/csv';
+	import { buildRecords, canDownloadBulk, type ColumnMapping, type CsvTable } from '$lib/csv';
 	import { fileStem } from '$lib/filename';
 	import type { Logo } from '$lib/logo';
 	import { getTemplate } from '$lib/templates';
@@ -86,7 +86,7 @@
 	let previewRecords = $derived(mode === 'bulk' ? records.slice(0, BULK_PREVIEW_COUNT) : records);
 	let logoPath = $derived(logo?.path ?? null);
 	let previewCode = $derived(generateTypstCode(data, previewRecords, { logoPath }));
-	let canDownload = $derived(records.length > 0 && (mode === 'single' || (bulk !== null && bulk.errors.length === 0)));
+	let canDownload = $derived(mode === 'single' || canDownloadBulk(bulk));
 	let previewNote = $derived(
 		mode === 'bulk' && records.length > previewRecords.length
 			? `Showing the first ${previewRecords.length} of ${records.length}. The PDF has all of them.`
@@ -106,8 +106,10 @@
 			label: 'Other formats',
 			items: [
 				{
-					label: 'Download Typst',
-					hint: 'Typst source for the certificates in the preview',
+					label: canDownload ? 'Download Typst' : 'Download Typst (unavailable)',
+					hint: canDownload
+						? 'Typst source for every certificate'
+						: 'Load a CSV with a recipient name in every row to enable this download',
 					onSelect: downloadTypstFile,
 				},
 			],
@@ -240,6 +242,7 @@
 	}
 
 	function downloadTypstFile() {
+		if (!canDownload || isCompiling) return;
 		const source = generateTypstCode(data, records, { logoPath });
 		downloadBlob(new Blob([source], { type: 'text/plain;charset=utf-8' }), downloadName('typ'));
 	}
